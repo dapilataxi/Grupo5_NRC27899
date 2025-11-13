@@ -31,7 +31,10 @@ export default function HistorialCrediticio() {
 
             const fetchCreditHistory = async () => {
                 try {
-                    const res = await fetch(`http://localhost:3000/api/usuarios/${id_usuario}/historial-crediticio`, {
+                    // Usar variable de entorno NEXT_PUBLIC_API_URL en cliente
+                    // Define en frontend-plataforma/.env.local por ejemplo: NEXT_PUBLIC_API_URL=http://localhost:3005
+                    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3005';
+                    const res = await fetch(`${baseUrl}/api/usuarios/${id_usuario}/historial-crediticio`, {
                         method: 'GET',
                         headers: {
                             'Content-Type': 'application/json',

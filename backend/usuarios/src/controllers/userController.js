@@ -42,7 +42,7 @@ const registerUser = async (req, res) => {
             process.env.JWT_SECRET,
             { expiresIn: '1h' }
         );
-        const verificationLink = `http://localhost:3000/api/usuarios/verify?token=${verificationToken}`;
+        const verificationLink = `http://localhost:3005/api/usuarios/verify?token=${verificationToken}`;
 
         // Enviar correo
         await sendConfirmationEmail(email, nombre, verificationLink, password);
@@ -215,8 +215,12 @@ const loginUser = async (req, res) => {
             return res.status(401).json({ error: 'Credenciales incorrectas' });
         }
 
+        // Normalizar el nombre del rol para que coincida con lo que espera el frontend
+        // (en la BD puede estar como 'admin' pero el frontend espera 'administrador')
+        const rolParaToken = (user.rol_nombre === 'admin') ? 'administrador' : user.rol_nombre;
+
         const token = jwt.sign(
-            { id: user.id, email: user.email, rol: user.rol_nombre },
+            { id: user.id, email: user.email, rol: rolParaToken },
             process.env.JWT_SECRET,
             { expiresIn: '1h' }
         );
@@ -228,7 +232,7 @@ const loginUser = async (req, res) => {
                 id: user.id,
                 nombre: user.nombre,
                 email: user.email,
-                rol: user.rol_nombre
+                rol: rolParaToken
             }
         });
     } catch (error) {

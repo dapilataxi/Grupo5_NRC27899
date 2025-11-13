@@ -1,0 +1,132 @@
+services:
+  pagos:
+    build: ./backend/pagos
+    ports:
+      - "3003:3003"
+    environment:
+      NODE_ENV: production
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: diego123
+      POSTGRES_HOST: pagos_db
+      POSTGRES_DB: pagos_db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - pagos_db
+    networks:
+      - backend
+
+  prestamos:
+    build: ./backend/prestamos
+    ports:
+      - "3002:3002"
+    environment:
+      NODE_ENV: production
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: diego123
+      POSTGRES_HOST: prestamos_db
+      POSTGRES_DB: prestamos_db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - prestamos_db
+    networks:
+      - backend
+
+  usuarios:
+    build: ./backend/usuarios
+    ports:
+      - "3005:3005"
+    environment:
+      NODE_ENV: production
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: diego123
+      POSTGRES_HOST: usuarios_db
+      POSTGRES_DB: usuarios_db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - usuarios_db
+    networks:
+      - backend
+
+  frontend:
+    build: ./frontend-plataforma
+    ports:
+      - "3000:3000"
+    environment:
+      - API_URL=http://localhost:3005/api
+    depends_on:
+      - pagos
+      - prestamos
+      - usuarios
+    networks:
+      - frontend
+
+  pagos_db:
+    image: postgres:15
+    container_name: pagos_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: diego123
+      POSTGRES_DB: pagos_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pagos_data:/var/lib/postgresql/data
+      - ./db-init/init-pagos.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - backend
+
+  prestamos_db:
+    image: postgres:15
+    container_name: prestamos_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: diego123
+      POSTGRES_DB: prestamos_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - prestamos_data:/var/lib/postgresql/data
+      - ./db-init/init-prestamos.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - backend
+
+  usuarios_db:
+    image: postgres:15
+    container_name: usuarios_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: diego123
+      POSTGRES_DB: usuarios_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - usuarios_data:/var/lib/postgresql/data
+      - ./db-init/init-usuarios.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - backend
+
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    environment:
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+    networks:
+      - backend
+
+volumes:
+  pagos_data:
+  prestamos_data:
+  usuarios_data:
+  sonarqube_data:
+  sonarqube_extensions:
+
+networks:
+  backend:
+    driver: bridge
+  frontend:
+    driver: bridge

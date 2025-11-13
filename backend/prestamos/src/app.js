@@ -8,7 +8,7 @@ const { connectDB } = require('../config/db');
 const app = express();
 
 const corsOptions = {
-  origin: 'http://localhost:3001', // URL única del frontend
+  origin: 'http://localhost:3000', // URL única del frontend
   credentials: true, // Habilitar credenciales
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],

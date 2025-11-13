@@ -1,0 +1,147 @@
+{\rtf1\ansi\ansicpg1252\deff0
+{\fonttbl{\f0\fnil\fcharset0 Calibri;}}
+\viewkind4\uc1\pard\sa200\sl276\slmult1\f0\fs28 Requerimientos Funcionales - Sistema de Pr\'e9stamos Bancarios\par
+\par
+\fs24 1. Resumen y alcance\par
+\fs20 Este documento recoge los requerimientos funcionales identificados en el c\'f3digo del repositorio "Proyecto" (microservicios: usuarios, prestamos, pagos; frontend: Next.js). El objetivo es listar las funcionalidades observadas, actores, criterios de aceptaci\'f3n y supuestos.\par
+\par
+\fs24 2. Actores\par
+\fs20 - Cliente (usuario registrado)\par
+- Administrador del sistema\par
+- Sistema (microservicios: usuarios, pr\'e9stamos, pagos)\par
+- Sistema de correo (servicio de email)\par
+- Base de datos (PostgreSQL)\par
+\par
+\fs24 3. Requerimientos funcionales (agrupados)\par
+\fs20 A. Autenticaci\'f3n y autorizaci\'f3n\par
+\b RF-Auth-01: Registro de usuario\b0\par
+- Descripci\'f3n: Un visitante puede registrarse con nombre, email y contrase\'f1a; recibe correo de confirmaci\'f3n.\par
+- Criterios de aceptaci\'f3n: Detecci\'f3n de email duplicado; contrase\'f1a hasheada; email enviado con token/URL.\par
+\par
+\b RF-Auth-02: Confirmaci\'f3n por email\b0\par
+- Descripci\'f3n: Confirmaci\'f3n via enlace con token que activa la cuenta.\par
+- Criterios: Token v\'e1lido activa la cuenta; token inv\'e1lido o expirado produce error.\par
+\par
+\b RF-Auth-03: Inicio de sesi\'f3n (login) y emisi\'f3n de JWT\b0\par
+- Descripci\'f3n: El usuario se autentica y recibe JWT + datos (nombre, id, rol).\par
+- Criterios: Credenciales incorrectas devuelven 401; JWT devuelto y usado en encabezados Authorization.\par
+\par
+\b RF-Auth-04: Roles y control de acceso\b0\par
+- Descripci\'f3n: Roles "cliente" y "administrador"; rutas y vistas restringidas seg\'fan rol.\par
+- Criterios: Protecci\'f3n por middleware; redirecciones en frontend.\par
+\par
+\b RF-Auth-05: Cierre de sesi\'f3n y almacenamiento local\b0\par
+- Descripci\'f3n: Frontend almacena token, id, nombre y rol en localStorage; los elimina al cerrar sesi\'f3n.\par
+\par
+\fs24 B. Gestio\'f3n de usuarios y perfil\par
+\b RF-User-01: Ver perfil de usuario\b0\par
+- Descripci\'f3n: Endpoint para obtener perfil, datos financieros y historial crediticio por id.\par
+\par
+\b RF-User-02: Actualizar datos financieros\b0\par
+- Descripci\'f3n: Usuario puede añadir/editar ingresos y n\'famero de cuenta.\par
+\par
+\b RF-User-03: Administrador consulta usuarios\b0\par
+- Descripci\'f3n: Admin puede consultar perfil completo y historial de cualquier usuario.\par
+\par
+\b RF-User-04: Historial crediticio\b0\par
+- Descripci\'f3n: Registrar y visualizar entradas del historial crediticio (fecha, descripci\'f3n, puntaje).\par
+\par
+\fs24 C. Solicitud y gesti\'f3n de pr\'e9stamos\par
+\b RF-Prestamo-01: Solicitar pr\'e9stamo (cliente)\b0\par
+- Descripci\'f3n: Cliente solicita un pr\'e9stamo indicando monto, plazo y datos requeridos; se crea una solicitud en estado inicial (p. ej. pendiente).\par
+\par
+\b RF-Prestamo-02: C\'e1lculo de amortizaci\'f3n\b0\par
+- Descripci\'f3n: Sistema calcula plan de amortizaci\'f3n (cuotas, intereses, fechas).\par
+- Criterios: Servicio de amortizaci\'f3n expone c\'e1lculos y frontend muestra tabla de cuotas.\par
+\par
+\b RF-Prestamo-03: Aprobaci\'f3n/rechazo por admin\b0\par
+- Descripci\'f3n: Admin puede aprobar o rechazar solicitudes; al aprobar se generan cuotas y se notifica al usuario.\par
+\par
+\b RF-Prestamo-04: Ver detalle de pr\'e9stamo (cliente)\b0\par
+- Descripci\'f3n: Cliente puede ver sus pr\'e9stamos, cuotas, saldo y fechas.\par
+\par
+\b RF-Prestamo-05: Generaci\'f3n de cuotas\b0\par
+- Descripci\'f3n: Al aprobarse, se generan cuotas con estado (pendiente/pagado/vencido).\par
+\par
+\fs24 D. Pagos\par
+\b RF-Pago-01: Registrar pago\b0\par
+- Descripci\'f3n: Registrar un pago asociado a una cuota (fecha, monto, usuario, referencia).\par
+- Criterios: Actualizar estado de cuota y saldo del pr\'e9stamo.\par
+\par
+\b RF-Pago-02: Historial de pagos\b0\par
+- Descripci\'f3n: Visualizar historial de pagos por usuario y por pr\'e9stamo.\par
+\par
+\b RF-Pago-03: Estado de pagos y notificaciones\b0\par
+- Descripci\'f3n: Marcar cuotas como pagadas; notificar sobre vencimientos (trabajo programado).\par
+\par
+\b RF-Pago-04: Integraci\'f3n entre servicios\b0\par
+- Descripci\'f3n: Servicio de pagos consulta a servicios de pr\'e9stamos y usuarios para datos relacionados.\par
+\par
+\fs24 E. Interfaz de usuario (frontend)\par
+\b RF-UI-01: Registro\b0\par
+- Formulario de registro con validaciones y mensajes.\par
+\par
+\b RF-UI-02: Login\b0\par
+- Formulario de autenticaci\'f3n; guarda token y redirige seg\'fan rol.\par
+\par
+\b RF-UI-03: Dashboard\b0\par
+- Vista principal diferenciada por rol.\par
+\par
+\b RF-UI-04: Panel administrador\b0\par
+- P\'e1ginas: AgregarDatosFinancieros, AgregarHistorialCrediticio, GestionarPrestamos, HistorialPagos, VerAmortizacion, VerPerfilUsuario.\par
+\par
+\b RF-UI-05: Vistas cliente\b0\par
+- P\'e1ginas: DatosFinancieros, DetallePrestamo, EstadoPagos, HistorialCrediticio, PagarCuotas, SolicitarPrestamo.\par
+\par
+\fs24 F. Notificaciones y correo\par
+\b RF-Email-01: Correo de confirmaci\'f3n\b0\par
+- Enviar correo con token al registrarse.\par
+\par
+\b RF-Email-02: Notificaciones transaccionales\b0\par
+- Enviar correos al aprobar pr\'e9stamo, registrar pago o cuotas vencidas.\par
+\par
+\fs24 G. Reglas de negocio y validaciones\par
+\b RF-Biz-01: Validaci\'f3n de elegibilidad\b0\par
+- Antes de aprobar, revisar datos financieros e historial crediticio (reglas a definir).\par
+\par
+\b RF-Biz-02: C\'e1lculo de intereses\b0\par
+- C\'alculos financieros en servicio de amortizaci\'f3n; exactitud y redondeo.\par
+\par
+\b RF-Biz-03: Transacciones at\'f3micas\b0\par
+- Operaciones cr\'edticas deben ser transaccionales en BD (crear pr\'e9stamo + generar cuotas).\par
+\par
+\fs24 H. Administraci\'f3n y reportes\par
+\b RF-Admin-01: Gestio\'f3n de roles\b0\par
+- Administrador puede gestionar roles y accesos (endpoints relacionados).\par
+\par
+\b RF-Admin-02: Reportes\b0\par
+- Generar reportes de pagos, pr\'e9stamos aprobados y cartera vencida.\par
+\par
+\fs24 I. Seguridad\par
+\b RF-Seg-01: Protecci\'f3n via JWT\b0\par
+- Middleware que valide token y permisos para endpoints.\par
+\par
+\b RF-Seg-02: Contrase\'f1as seguras\b0\par
+- Uso de bcrypt para hashear contrase\'f1as.\par
+\par
+\fs24 J. Integraciones t\'e9cnicas\par
+\b RF-Int-01: PostgreSQL\b0\par
+- Persistencia de usuarios, pr\'e9stamos, pagos y tablas asociadas.\par
+\par
+\b RF-Int-02: Comunicaci\'f3n entre microservicios\b0\par
+- Llamadas HTTP entre servicios; manejo de .env con URLs.\par
+\par
+\fs24 4. Observaciones y huecos detectados\par
+\fs20 - No se observan reglas de elegibilidad implementadas (debe definirse pol\'edticas).\par
+- No se detecta integraci\'f3n con pasarelas de pago externas (solo registro interno de pagos).\par
+- No hay evidencia completa de auditor\'eda (logs de cambios de estado por usuario).\par
+- ESLint/TypeScript: varias advertencias y errores menores en frontend que requieren correcci\'f3n (tipados explicitos).\par
+\par
+\fs24 5. Propuestas / siguientes pasos\par
+\fs20 - Documentar formalmente cada RF con precondiciones, flujos (principal y alternativos) y criterios de aceptaci\'f3n.\par
+- Mapear endpoints concretos (m\'e9todo/URL/params) y generar contrato API (OpenAPI).\par
+- Implementar trabajos programados para detecci\'f3n de cuotas vencidas y notificaciones.\par
+- Definir reglas de elegibilidad y automatizarlas (o soporte en interfaz para revisi\'f3n manual por admin).\par
+\par
+\fs20 Documento generado a partir del c\'f3digo fuente presente en el repositorio "Proyecto" el 25/10/2025.\par
+}

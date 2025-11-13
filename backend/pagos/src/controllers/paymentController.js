@@ -1,5 +1,4 @@
 const { registerPayment, getUserPayments } = require('../models/paymentModel');
-const { updateAmortizationTable } = require('../../../prestamos/src/models/loanModel');
 const axios = require('axios');
 
 const processPayment = async (req, res) => {

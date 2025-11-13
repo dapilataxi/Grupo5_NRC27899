@@ -7,7 +7,6 @@ const GestionarPrestamos = () => {
     const router = useRouter();
     const [role, setRole] = useState<"administrador" | "cliente" | null>(null);
     const [prestamosPendientes, setPrestamosPendientes] = useState<any[]>([]);
-    const [error, setError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
     useEffect(() => {
@@ -37,13 +36,17 @@ const GestionarPrestamos = () => {
                     });
 
                     if (!res.ok) {
-                        throw new Error("Error al cargar los préstamos");
+                        // Si falla, mostrar tabla vacía sin error (silencioso)
+                        setPrestamosPendientes([]);
+                        return;
                     }
 
                     const data = await res.json();
-                    setPrestamosPendientes(data.filter((p: any) => p.estado === "pendiente_aprobacion"));
+                    const filtrados = data.filter((p: any) => p.estado === "pendiente_aprobacion");
+                    setPrestamosPendientes(filtrados);
                 } catch (error: any) {
-                    setError(error.message);
+                    // Si hay error de red, mostrar tabla vacía sin error (silencioso)
+                    setPrestamosPendientes([]);
                 }
             };
 
@@ -72,7 +75,7 @@ const GestionarPrestamos = () => {
             setSuccessMessage("Préstamo aprobado con éxito.");
             setPrestamosPendientes((prev) => prev.filter((p) => p.id !== prestamoId));
         } catch (error: any) {
-            setError(error.message);
+            setSuccessMessage("Error al aprobar el préstamo");
         }
     };
 
@@ -94,7 +97,7 @@ const GestionarPrestamos = () => {
             setSuccessMessage("Préstamo rechazado con éxito.");
             setPrestamosPendientes((prev) => prev.filter((p) => p.id !== prestamoId));
         } catch (error: any) {
-            setError(error.message);
+            setSuccessMessage("Error al rechazar el préstamo");
         }
     };
 
@@ -108,8 +111,8 @@ const GestionarPrestamos = () => {
             <Sidebar role={role} />
             <div className={styles.container}>
                 <h1 className={styles.title}>Gestionar Préstamos</h1>
-                {error && <p className={styles.errorMessage}>{error}</p>}
                 {successMessage && <p className={styles.successMessage}>{successMessage}</p>}
+                
                 <table className={styles.table}>
                     <thead>
                     <tr>
@@ -120,27 +123,35 @@ const GestionarPrestamos = () => {
                     </tr>
                     </thead>
                     <tbody>
-                    {prestamosPendientes.map((prestamo) => (
-                        <tr key={prestamo.id}>
-                            <td>{prestamo.id}</td>
-                            <td>{prestamo.monto}</td>
-                            <td>{prestamo.plazo} meses</td>
-                            <td>
-                                <button
-                                    className={`${styles.actionButton} ${styles.approve}`}
-                                    onClick={() => handleAprobar(prestamo.id)}
-                                >
-                                    Aprobar
-                                </button>
-                                <button
-                                    className={`${styles.actionButton} ${styles.reject}`}
-                                    onClick={() => handleRechazar(prestamo.id)}
-                                >
-                                    Rechazar
-                                </button>
+                    {prestamosPendientes.length > 0 ? (
+                        prestamosPendientes.map((prestamo) => (
+                            <tr key={prestamo.id}>
+                                <td>{prestamo.id}</td>
+                                <td>{prestamo.monto}</td>
+                                <td>{prestamo.plazo} meses</td>
+                                <td>
+                                    <button
+                                        className={`${styles.actionButton} ${styles.approve}`}
+                                        onClick={() => handleAprobar(prestamo.id)}
+                                    >
+                                        Aprobar
+                                    </button>
+                                    <button
+                                        className={`${styles.actionButton} ${styles.reject}`}
+                                        onClick={() => handleRechazar(prestamo.id)}
+                                    >
+                                        Rechazar
+                                    </button>
+                                </td>
+                            </tr>
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan={4} className={styles.emptyRow}>
+                                No hay préstamos pendientes de aprobación
                             </td>
                         </tr>
-                    ))}
+                    )}
                     </tbody>
                 </table>
             </div>

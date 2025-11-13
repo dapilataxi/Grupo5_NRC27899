@@ -29,7 +29,7 @@ export default function DatosFinancieros() {
 
             const fetchFinancialData = async () => {
                 try {
-                    const res = await fetch(`http://localhost:3000/api/usuarios/${id_usuario}/datos-financieros`, {
+                    const res = await fetch(`http://localhost:3005/api/usuarios/${id_usuario}/datos-financieros`, {
                         method: 'GET',
                         headers: {
                             'Content-Type': 'application/json',

@@ -10,9 +10,16 @@ interface Payment {
     fecha_pago: string;
 }
 
-// Updated interface to match the actual data structure from the API
 interface Usuario {
+    id: string;
+    nombre: string;
+    email: string;
+    rol?: string;
+    fechaNacimiento?: string;
+    direccion?: string;
     financial_data?: {
+        id?: string;
+        usuario_id?: string;
         ingresos_mensuales: string;
         numero_cuenta: string;
     };
@@ -81,7 +88,7 @@ const HistorialPagos = () => {
                 
                 try {
                     console.log(`Fetching user data for ID: ${userId}`);
-                    const userRes = await fetch(`http://localhost:3000/api/usuarios/perfil/${userId}`, {
+                    const userRes = await fetch(`http://localhost:3005/api/usuarios/perfil/${userId}`, {
                         headers: {
                             "Authorization": `Bearer ${localStorage.getItem("token")}`,
                         },
@@ -90,7 +97,7 @@ const HistorialPagos = () => {
                     if (userRes.ok) {
                         const userData = await userRes.json();
                         console.log(`User data for ID ${userId}:`, userData);
-                        usuariosData[userId] = userData;
+                        setUsuarios(prev => ({ ...prev, [userId as string]: userData as Usuario }));
                     } else {
                         console.error(`Error response for user ${userId}:`, userRes.status, userRes.statusText);
                     }
