@@ -1,6 +1,6 @@
 const nodemailer = require('nodemailer');
 
-const sendConfirmationEmail = async (email, nombre, link, password) => {
+const sendConfirmationEmail = async (email, nombre, link) => {
     try {
         const transporter = nodemailer.createTransport({
             service: 'gmail',
@@ -14,7 +14,7 @@ const sendConfirmationEmail = async (email, nombre, link, password) => {
             from: process.env.EMAIL_USER,
             to: email,
             subject: 'Verifica tu cuenta',
-            text: `Hola ${nombre},\n\nGracias por registrarte en nuestra plataforma. Aquí tienes tus credenciales:\n\nCorreo: ${email}\nContraseña: ${password}\n\nPor favor verifica tu cuenta haciendo clic en el siguiente enlace:\n${link}\n\nEste enlace expirará en 1 hora.\n\n¡Gracias por unirte!`
+            text: `Hola ${nombre},\n\nGracias por registrarte en nuestra plataforma con el correo ${email}.\n\nPor favor verifica tu cuenta haciendo clic en el siguiente enlace:\n${link}\n\nEste enlace expirará en 1 hora.\n\n¡Gracias por unirte!`
         };
 
         await transporter.sendMail(mailOptions);

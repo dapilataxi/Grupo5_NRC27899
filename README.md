@@ -1,83 +1,131 @@
-# Guia Deployment Laravel con Docker
+# EcoVida — Plataforma de Préstamos con Microservicios
 
+Aplicación web para la **gestión de préstamos personales**: los clientes solicitan préstamos, consultan su tabla de amortización y pagan sus cuotas, mientras los administradores evalúan solicitudes con base en datos financieros e historial crediticio.
 
-## 1️⃣ **CLONAR PROYECTO DESDE GITHUB**
+Está construida con una arquitectura de **microservicios** (usuarios, préstamos y pagos), cada uno con su propia base de datos PostgreSQL, y un frontend en **Next.js + React + TypeScript**. Todo el sistema se levanta con **Docker Compose**.
 
-### **1.1 Clonar el repositorio**
-```bash
-# Clonar proyecto
-git clone https://github.com/dapilataxi/Grupo5_NRC27899
-```
-
-### **1.2 Entrar en la carpeta de los 3 proyectos para el backend**
-```bash
-cd backend/usuarios
-cd backend/pagos
-cd backend/prestamos
-```
-
-### **1.3 Correr los 3 microservicios**
-```bash
-npm start
-```
-
-### **1.4 Entrar al proyecto de FrontEnd**
-```bash
-cd frontend-plataforma
-```
-
-### **1.5 Correer el FrontEnd**
-```bash
-npm run dev
-```
-
-### **1.6 En caso de haber errores, resolver dependencias**
-```bash
-npm install
-```
+> Proyecto académico — Universidad de las Fuerzas Armadas ESPE.
 
 ---
 
-## 2️⃣ **Para deploy en Docker**
+## Arquitectura
 
-### **2.1 Clonar el proyecto**
-```bash
-# Clonar proyecto
-git clone https://github.com/dapilataxi/Grupo5_NRC27899
+```
+                 ┌──────────────────────────────┐
+                 │  Frontend · Next.js / React  │  :3000
+                 └──────────────┬───────────────┘
+                                │ REST + JWT
+       ┌────────────────────────┼────────────────────────┐
+       ▼                        ▼                        ▼
+┌──────────────┐        ┌──────────────┐        ┌──────────────┐
+│   usuarios   │ :3005  │  préstamos   │ :3002  │    pagos     │ :3003
+│ auth · roles │◄───────│ amortización │◄───────│    cuotas    │
+└──────┬───────┘        └──────┬───────┘        └──────┬───────┘
+       ▼                       ▼                       ▼
+  PostgreSQL              PostgreSQL              PostgreSQL
+  usuarios_db             prestamos_db            pagos_db
 ```
 
-## 3️⃣ **CONSTRUIR Y LEVANTAR LA APLICACIÓN**
+- Cada microservicio tiene **su propia base de datos** (*database per service*), por lo que se puede desplegar y escalar de forma independiente.
+- Los servicios se comunican por **HTTP/REST** y comparten la validación de identidad mediante **JWT**.
 
-### **3.1 Construir las imágenes Docker**
+## Stack tecnológico
+
+| Capa | Tecnologías |
+|---|---|
+| Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS, Bootstrap, Axios |
+| Backend | Node.js, Express, JWT, bcrypt, Nodemailer |
+| Base de datos | PostgreSQL 15 (una por microservicio) |
+| Infraestructura | Docker, Docker Compose |
+| Calidad de código | SonarQube, ESLint |
+
+## Funcionalidades
+
+**Cliente**
+- Registro con verificación de cuenta por correo electrónico e inicio de sesión con JWT.
+- Solicitud de préstamos y consulta de su detalle.
+- Tabla de amortización y pago de cuotas.
+- Consulta del estado de pagos, datos financieros e historial crediticio.
+
+**Administrador**
+- Aprobación o rechazo de solicitudes de préstamo.
+- Registro de datos financieros e historial crediticio de los clientes.
+- Gestión de amortizaciones e historial de pagos.
+- Consulta del perfil de cada usuario.
+
+## Principales endpoints
+
+| Servicio | Método | Ruta | Descripción |
+|---|---|---|---|
+| usuarios | POST | `/register` | Registro de usuario |
+| usuarios | POST | `/login` | Inicio de sesión (devuelve JWT) |
+| usuarios | GET | `/verify` | Verificación de cuenta por correo |
+| usuarios | GET | `/:usuarioId/historial-crediticio` | Historial crediticio |
+| préstamos | POST | `/solicitar` | Solicitar un préstamo |
+| préstamos | PUT | `/aprobar` · `/rechazar` | Evaluar una solicitud |
+| préstamos | GET | `/amortizacion/:prestamoId` | Tabla de amortización |
+| préstamos | PUT | `/amortizacion/:cuotaId/pagar` | Pagar una cuota |
+| pagos | POST | `/realizar` | Registrar un pago |
+| pagos | GET | `/historial` | Historial de pagos |
+
+## Cómo ejecutarlo
+
+### Requisitos
+- Docker y Docker Compose
+- (Sin Docker) Node.js 18+ y PostgreSQL 15
+
+### Con Docker (recomendado)
+
 ```bash
-# Construir imágenes desde el Dockerfile
-docker-compose up --build                                                  
+git clone https://github.com/dapilataxi/Grupo5_NRC27899.git
+cd Grupo5_NRC27899
 
-# Ver que se construyó correctamente
-docker images
+cp .env.example .env                                   # contraseña de PostgreSQL
+cp backend/usuarios/.env.example  backend/usuarios/.env
+cp backend/prestamos/.env.example backend/prestamos/.env
+cp backend/pagos/.env.example     backend/pagos/.env
+# Edita los .env con tus propios valores
+
+docker compose up -d --build
 ```
 
-### **3.2 Levantar todos los servicios**
+| Servicio | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| API usuarios | http://localhost:3005 |
+| API préstamos | http://localhost:3002 |
+| API pagos | http://localhost:3003 |
+| SonarQube | http://localhost:9000 |
+
+### Sin Docker
+
+Después de crear los archivos `.env`, levanta cada servicio en una terminal distinta:
+
 ```bash
-
-# Verificar que todos estén corriendo
-docker compose ps
-```
-### **4.3 Crear usuario administrador**
-```bash
-
-# Registrar un usuario en la página del aplicativo
-# Acceder a la base de datos de usuario
-psql -h localhost -p 5435 -U postgres -d usuarios
-
-# Cambiar el rol con el siguiente script
-UPDATE usuarios
-SET rol_id = (SELECT id FROM roles WHERE nombre = 'admin')
-WHERE email = 'usuario@dominio.com';
+cd backend/usuarios    && npm install && npm start
+cd backend/prestamos   && npm install && npm start
+cd backend/pagos       && npm install && npm start
+cd frontend-plataforma && npm install && npm run dev
 ```
 
-### **4.2 Acceder a la aplicación**
-- **Con IP**: `http://IP_DEL_SERVIDOR:3000`
-- **Con dominio**: `http://dominio.com:3000`
+### Crear un usuario administrador
 
+1. Regístrate desde la aplicación web.
+2. Conéctate a `usuarios_db` (puerto `5435`) y cambia el rol de tu usuario a `admin`.
 
+## Estructura del proyecto
+
+```
+├── backend/
+│   ├── usuarios/          # Autenticación, roles, datos financieros e historial crediticio
+│   ├── prestamos/         # Solicitudes, aprobación y amortización
+│   └── pagos/             # Registro e historial de pagos
+├── frontend-plataforma/   # Next.js + React + TypeScript
+├── db-init/               # Scripts SQL de inicialización de cada base
+├── docs/                  # Requerimientos funcionales
+└── docker-compose.yml
+```
+
+## Autor
+
+**Diego Alejandro Pilataxi Miranda** — [GitHub](https://github.com/dapilataxi)

@@ -1,0 +1,20 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (nunca subir credenciales)
+.env
+.env.local
+!.env.example
+
+# Builds
+.next/
+dist/
+build/
+coverage/
+
+# IDE y herramientas
+.idea/
+.vscode/
+.scannerwork/
+*.log
+.DS_Store

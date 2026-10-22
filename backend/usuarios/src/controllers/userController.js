@@ -45,7 +45,7 @@ const registerUser = async (req, res) => {
         const verificationLink = `http://localhost:3005/api/usuarios/verify?token=${verificationToken}`;
 
         // Enviar correo
-        await sendConfirmationEmail(email, nombre, verificationLink, password);
+        await sendConfirmationEmail(email, nombre, verificationLink);
 
         res.status(201).json({
             message: 'Usuario registrado. Verifica tu correo electrónico.',

@@ -6,7 +6,7 @@ services:
     environment:
       NODE_ENV: production
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: diego123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_HOST: pagos_db
       POSTGRES_DB: pagos_db
       POSTGRES_PORT: 5432
@@ -22,7 +22,7 @@ services:
     environment:
       NODE_ENV: production
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: diego123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_HOST: prestamos_db
       POSTGRES_DB: prestamos_db
       POSTGRES_PORT: 5432
@@ -38,7 +38,7 @@ services:
     environment:
       NODE_ENV: production
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: diego123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_HOST: usuarios_db
       POSTGRES_DB: usuarios_db
       POSTGRES_PORT: 5432
@@ -65,7 +65,7 @@ services:
     container_name: pagos_db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: diego123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: pagos_db
     ports:
       - "5433:5432"
@@ -80,7 +80,7 @@ services:
     container_name: prestamos_db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: diego123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: prestamos_db
     ports:
       - "5434:5432"
@@ -95,7 +95,7 @@ services:
     container_name: usuarios_db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: diego123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: usuarios_db
     ports:
       - "5435:5432"
